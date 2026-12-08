@@ -57,12 +57,11 @@ the lazy-loaded DoctorPanel. Do not estimate these values.
 | Build | Main JavaScript bundle |
 |---|---|
 | Before lazy loading | 272.88 kB |
-| After lazy loading | 274.05 kB |
+| After lazy loading and Doctor Panel implementation | 274.08 kB |
 
-The lazy build also produced a separate `DoctorPanel` chunk (0.21 kB). The main bundle grew
-slightly because the DoctorPanel itself is very small and dynamic-import code has overhead.
-Capture the build output and the Slow 3G Network tab after verifying that this chunk loads
-only at `/doctor`.
+The final lazy build also produced a separate `DoctorPanel` chunk (2.29 kB). The main bundle
+grew slightly because the panel is small and dynamic-import code has overhead. Capture the
+build output and the Slow 3G Network tab after verifying that this chunk loads only at `/doctor`.
 
 ## Doctor-list cache response times
 
