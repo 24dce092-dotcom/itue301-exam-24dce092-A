@@ -1,9 +1,16 @@
 const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const appointmentEvents = require('../events/appointmentEvents');
 
 const statusOrder = ['booked', 'checked-in', 'in-consultation', 'completed'];
+
+async function findDoctorForUser(userId) {
+  const user = await User.findById(userId).select('name');
+  if (!user) return null;
+  return Doctor.findOne({ name: user.name });
+}
 
 async function bookAppointment(req, res, next) {
   try {
@@ -55,6 +62,25 @@ async function listMyAppointments(req, res, next) {
   }
 }
 
+async function listDoctorAppointments(req, res, next) {
+  try {
+    const doctor = await findDoctorForUser(req.user.id);
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'No doctor profile matches your account name. Contact the clinic administrator.',
+      });
+    }
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .sort({ date: 1, timeSlot: 1 })
+      .populate('doctorId', 'name specialization')
+      .populate('patientId', 'name phone');
+    return res.json({ success: true, appointments });
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function cancelAppointment(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -84,6 +110,16 @@ async function updateAppointmentStatus(req, res, next) {
     }
     const appointment = await Appointment.findById(req.params.id);
     if (!appointment) return res.status(404).json({ success: false, message: 'Appointment not found.' });
+    const doctor = await findDoctorForUser(req.user.id);
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'No doctor profile matches your account name. Contact the clinic administrator.',
+      });
+    }
+    if (appointment.doctorId.toString() !== doctor._id.toString()) {
+      return res.status(403).json({ success: false, message: 'You can only update your own appointments.' });
+    }
     const currentIndex = statusOrder.indexOf(appointment.status);
     if (currentIndex < 0) {
       return res.status(400).json({ success: false, message: 'Cancelled appointments cannot change status.' });
@@ -94,6 +130,10 @@ async function updateAppointmentStatus(req, res, next) {
     }
     appointment.status = nextStatus;
     await appointment.save();
+    await appointment.populate([
+      { path: 'doctorId', select: 'name specialization' },
+      { path: 'patientId', select: 'name phone' },
+    ]);
     return res.json({ success: true, appointment });
   } catch (error) {
     next(error);
@@ -103,6 +143,7 @@ async function updateAppointmentStatus(req, res, next) {
 module.exports = {
   bookAppointment,
   listMyAppointments,
+  listDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 };

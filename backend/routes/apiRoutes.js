@@ -10,6 +10,7 @@ const {
 const {
   bookAppointment,
   listMyAppointments,
+  listDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 } = require('../controllers/appointmentController');
@@ -22,6 +23,7 @@ router.get('/doctors', listDoctors);
 router.patch('/doctors/:id', authGuard, authorize('doctor'), toggleAvailability);
 router.post('/appointments', authGuard, authorize('patient'), validateAppointment, bookAppointment);
 router.get('/appointments/my', authGuard, authorize('patient'), listMyAppointments);
+router.get('/appointments/doctor', authGuard, authorize('doctor'), listDoctorAppointments);
 router.patch('/appointments/:id/cancel', authGuard, authorize('patient'), cancelAppointment);
 router.patch('/appointments/:id/status', authGuard, authorize('doctor'), updateAppointmentStatus);
 

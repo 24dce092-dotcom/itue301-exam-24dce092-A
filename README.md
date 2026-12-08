@@ -27,14 +27,20 @@
 
 The API listens on `http://localhost:5000`; Vite reads `VITE_API_URL` from the root `.env`.
 Register a patient in the app. To make a doctor login as required by the exam, register that
-account first, then set its role directly in MongoDB:
+account using exactly the same name as a profile in the `doctors` collection, then set its
+role directly in MongoDB. For example, to link a doctor account to the seeded Dr. Rahul Shah
+profile:
 
 ```javascript
-db.users.updateOne({ email: "doctor@example.com" }, { $set: { role: "doctor" } })
+db.users.updateOne(
+  { email: "doctor@example.com" },
+  { $set: { name: "Dr. Rahul Shah", role: "doctor" } }
+)
 ```
 
 Doctor profiles are separate documents in the `doctors` collection; `npm run seed` inserts
-three sample profiles, including one unavailable doctor.
+three sample profiles, including one unavailable doctor. The doctor name links an account to
+its profile so the Doctor Panel only shows and updates appointments for that doctor.
 
 ## API
 
