@@ -69,10 +69,10 @@ Record three actual `GET /api/v1/doctors` response times for each cache state in
 
 | Request | 1 | 2 | 3 | Average |
 |---|---:|---:|---:|---:|
-| MISS (ms) | Record | Record | Record | Record |
-| HIT (ms) | Record | Record | Record | Record |
+| MISS (ms) | 10 | 15 | 16 | 13.67 |
+| HIT (ms) | 8 | 8 | 6 | 7.33 |
 
-Interpret the measured difference here after testing.
+In these measurements, cached HIT requests averaged 7.33 ms versus 13.67 ms for MISS requests, about 6.34 ms faster.
 
 ## Scaling analysis
 
