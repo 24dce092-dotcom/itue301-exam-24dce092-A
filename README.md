@@ -26,8 +26,15 @@
    ```
 
 The API listens on `http://localhost:5000`; Vite reads `VITE_API_URL` from the root `.env`.
-Register a patient in the app. A doctor account must be created directly in MongoDB with
-`role: "doctor"`; doctor records are separate documents in the `doctors` collection.
+Register a patient in the app. To make a doctor login as required by the exam, register that
+account first, then set its role directly in MongoDB:
+
+```javascript
+db.users.updateOne({ email: "doctor@example.com" }, { $set: { role: "doctor" } })
+```
+
+Doctor profiles are separate documents in the `doctors` collection; `npm run seed` inserts
+three sample profiles, including one unavailable doctor.
 
 ## API
 
